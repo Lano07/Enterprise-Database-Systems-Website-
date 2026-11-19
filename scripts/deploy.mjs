@@ -37,4 +37,6 @@ try {
   } else console.log('\nNo changes to deploy.')
 } finally {
   run(`git worktree remove --force "${work}"`, root)
+  // the first deploy builds the branch from an orphan; drop the local helper branch afterwards
+  if (out('git branch --list gh-pages-tmp', root)) run('git branch -D gh-pages-tmp', root)
 }

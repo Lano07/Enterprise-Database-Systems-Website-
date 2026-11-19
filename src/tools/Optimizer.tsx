@@ -5,6 +5,7 @@
 //   index join: read outer once; each qualifying outer row SEEKs the inner (needs an index on the inner join column)
 //   hash join: read build input once + probe input once; if the build side exceeds memory, partitioning ≈ triples the I/O
 import { useState } from 'react'
+import { CostLab } from './Labs'
 import { emit, recordAnswer, toolLevel, useSave } from '../game/store'
 
 export interface Table { name: string; rows: number; filtered?: number; indexOn?: string }
@@ -108,6 +109,7 @@ export function Optimizer({ stage }: { stage?: string }) {
   const [pick, setPick] = useState<number | null>(null)
   const [ran, setRan] = useState<null | { reads: number; ok: boolean; win: boolean; note: string }>(null)
   const [anim, setAnim] = useState(0)
+  const [custom, setCustom] = useState(stage === 'custom')
   const plans = plansFor(c)
   const go = (k: number) => { setI(k); setPick(null); setRan(null) }
   const run = () => {
@@ -129,9 +131,10 @@ export function Optimizer({ stage }: { stage?: string }) {
     <div>
       <p className="lede">Each contract is a query with a <b>read budget</b>. Choose the access method (and which table is outer, inner or build) that finishes within budget. Costs follow the lecture’s model: a record read costs 1, and a SEEK through an index costs 2 (index probe + record read).</p>
       <div className="stage-tabs">
-        {CONTRACTS.map((x, k) => <button key={x.id} className={(k === i ? 'on ' : '') + (k < cleared ? 'done' : '')} disabled={k > cleared && !s.settings.freeRoam} onClick={() => go(k)}>{k + 1}. {x.title}</button>)}
+        {CONTRACTS.map((x, k) => <button key={x.id} className={(!custom && k === i ? 'on ' : '') + (k < cleared ? 'done' : '')} disabled={k > cleared && !s.settings.freeRoam} onClick={() => { setCustom(false); go(k) }}>{k + 1}. {x.title}</button>)}
+        <button className={custom ? 'on' : ''} onClick={() => setCustom(true)}>🧪 Your own numbers</button>
       </div>
-      <div className="tool-grid">
+      {custom ? <CostLab /> : (<div className="tool-grid">
         <div>
           <div className="panel">
             <div className="row"><h3 style={{ margin: 0 }}>Contract {i + 1}: {c.title}</h3><span className="spacer" /><span className="tag warn">budget ≤ {c.budget.toLocaleString()} reads</span></div>
@@ -171,7 +174,7 @@ export function Optimizer({ stage }: { stage?: string }) {
           <hr style={{ margin: '12px 0' }} />
           <div className="small muted">Rules of thumb from the lecture: nested loop, when the outer is small or filtered; index join, when an index exists on the inner join column; hash join, when there is no useful index and the smaller input fits in memory.</div>
         </div>
-      </div>
+      </div>)}
     </div>
   )
 }

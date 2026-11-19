@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { recordAnswer, useSave } from '../game/store'
 import { CodeEditor } from '../ui/CodeEditor'
+import { GraphLab } from './Labs'
 
 type J = unknown
 
@@ -199,14 +200,17 @@ export function JsonPathTab({ compact }: { compact?: boolean }) {
 export function FindTab({ compact }: { compact?: boolean }) {
   const s = useSave()
   const [f, setF] = useState('{ "address.city": "Anytown" }')
+  const [coll, setColl] = useState(() => JSON.stringify(CUSTOMERS, null, 2))
+  let collection: J[] = CUSTOMERS, collErr = ''
+  try { const v = JSON.parse(coll); if (!Array.isArray(v)) throw new Error('The collection must be a JSON array of documents.'); collection = v } catch (e) { collErr = (e as Error).message }
   const [ch, setCh] = useState<(typeof FIND_CH)[number] | null>(null)
   const [verdict, setVerdict] = useState<boolean | null>(null)
   let res: J[] | null = null, err = ''
-  try { const filter = JSON.parse(f); res = CUSTOMERS.filter((d) => matches(d, filter)) } catch (e) { err = (e as Error).message }
+  try { const filter = JSON.parse(f); res = collection.filter((d) => matches(d, filter)) } catch (e) { err = (e as Error).message }
   const check = () => {
     if (!ch || !res) { setVerdict(false); return }
-    const want = CUSTOMERS.filter((d) => matches(d, ch.ref as Record<string, J>)).map((d) => d._id)
-    const ok = deq(res.map((d) => (d as { _id: number })._id), want)
+    const want = collection.filter((d) => matches(d, ch.ref as Record<string, J>)).map((d) => (d as { _id?: unknown })._id)
+    const ok = deq(res.map((d) => (d as { _id?: unknown })._id), want)
     setVerdict(ok)
     recordAnswer('jf-' + ch.id, 'r10', 'document', ok, { firstTry: !s.attempts['jf-' + ch.id] })
   }
@@ -214,10 +218,11 @@ export function FindTab({ compact }: { compact?: boolean }) {
     <div className={compact ? 'panel' : 'tool-grid'} style={compact ? { margin: '14px 0' } : undefined}>
       <div>
         <b className="small">db.customers.find( filter ) on a schema-flexible collection</b>
+        {!compact && <details style={{ margin: '6px 0' }}><summary className="small">✏️ Edit the collection: add your own documents</summary><CodeEditor value={coll} onChange={setColl} lang="json" minRows={8} label="Collection (JSON array)" />{collErr && <div className="res-note">⚠️ {collErr}</div>}</details>}
         {ch && <div className="card" style={{ margin: '6px 0' }}><b>{ch.prompt}</b></div>}
         <CodeEditor value={f} onChange={setF} lang="json" minRows={1} label="Filter" bar={<><span className="tag acc">dot paths · $gt $gte $lt $lte $ne $in $exists $or</span><span className="spacer" />{ch && <button className="btn sm primary" onClick={check}>✔ Check</button>}</>} />
         {err ? <div className="res-note">⚠️ {err}</div> : <div className="small muted">{res!.length} document{res!.length === 1 ? '' : 's'} matched</div>}
-        {res && res.map((d) => <pre key={(d as { _id: number })._id} className="code" style={{ margin: '4px 0', maxHeight: 160, overflow: 'auto' }}>{JSON.stringify(d)}</pre>)}
+        {res && res.map((d, k) => <pre key={k} className="code" style={{ margin: '4px 0', maxHeight: 160, overflow: 'auto' }}>{JSON.stringify(d)}</pre>)}
         {verdict !== null && <div className="q-explain" style={{ background: verdict ? 'var(--ok-soft)' : 'var(--bad-soft)' }}>{verdict ? '✔ Correct documents!' : '✖ Not the expected documents.'}</div>}
       </div>
       {!compact && (
@@ -330,16 +335,17 @@ export function ModelPicker() {
 }
 
 export function JsonPlayground() {
-  const [tab, setTab] = useState<'path' | 'find' | 'kv' | 'graph' | 'model'>('path')
+  const [tab, setTab] = useState<'path' | 'find' | 'kv' | 'graph' | 'graphlab' | 'model'>('path')
   return (
     <div>
       <div className="stage-tabs">
-        {([['path', 'SQL/JSON paths'], ['find', 'Document find()'], ['kv', 'Key-value console'], ['graph', 'Graph traversal'], ['model', 'Pick the model']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {([['path', 'SQL/JSON paths'], ['find', 'Document find()'], ['kv', 'Key-value console'], ['graph', 'Graph traversal'], ['graphlab', '🧪 BFS / DFS on your graph'], ['model', 'Pick the model']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
       {tab === 'path' && <JsonPathTab />}
       {tab === 'find' && <FindTab />}
       {tab === 'kv' && <KvConsole />}
       {tab === 'graph' && <GraphPath />}
+      {tab === 'graphlab' && <GraphLab />}
       {tab === 'model' && <ModelPicker />}
     </div>
   )

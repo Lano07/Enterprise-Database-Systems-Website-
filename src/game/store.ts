@@ -27,6 +27,8 @@ export interface Save {
   badges: Record<string, number>
   tools: Record<string, number>
   written: Record<string, { got: number; max: number; t: number }>
+  exp: Record<string, { stars: number; t: number }>
+  relics: Record<string, number>
   activity: Record<string, { q: number; r: number; xp: number }>
   settings: { freeRoam: boolean; theme: 'auto' | 'light' | 'dark'; motion: boolean; examDate: string }
 }
@@ -43,7 +45,7 @@ function fresh(): Save {
     v: 1, name: '', xp: 0, mana: MANA_MAX, manaAt: Date.now(), combo: 0, bestCombo: 0,
     streak: { days: 0, last: '' }, shields: { entity: 100, ref: 100 },
     lessons: {}, attempts: {}, topics: {}, cards: {}, sql: {}, bosses: {}, exams: [],
-    bounty: { best: 0, runs: 0 }, badges: {}, tools: {}, written: {}, activity: {},
+    bounty: { best: 0, runs: 0 }, badges: {}, tools: {}, written: {}, activity: {}, exp: {}, relics: {},
     settings: { freeRoam: false, theme: 'auto', motion: true, examDate: '' },
   }
 }
@@ -186,6 +188,20 @@ export function recordAnswer(qid: string, realm: string, topic: string, correct:
   else checkBadges()
   return xp
 }
+/** Expedition challenge answer: feeds topic mastery, combo, mana and activity (not the spaced-repetition deck). */
+export function recordExpAnswer(realm: string, topic: string, correct: boolean, firstTry: boolean) {
+  let xp = 0
+  mutate((s) => {
+    const k = topicKey(realm, topic)
+    s.topics[k] = [...(s.topics[k] || []), { t: Date.now(), ok: correct }].slice(-20)
+    if (correct && firstTry) { s.combo++; s.bestCombo = Math.max(s.bestCombo, s.combo) } else if (!correct) s.combo = 0
+    if (correct) { settleMana(s); s.mana = Math.min(MANA_MAX, s.mana + 2); xp = Math.round(5 * (firstTry ? comboMult(s.combo) : 0.5)) }
+    touchDay(s, 1, correct ? 1 : 0, 0)
+  })
+  if (xp) gainXP(xp, state.combo >= 3 ? `Combo ×${comboMult(state.combo).toFixed(1)}` : 'Nice find')
+  else checkBadges()
+  return xp
+}
 export function comboMult(combo: number) { return Math.min(3, 1 + Math.floor(combo / 3) * 0.5) }
 
 // ---------- integrity shields ----------
@@ -247,6 +263,21 @@ export function cardReview(id: string, ok: boolean) {
 export function markWritten(id: string, got: number, max: number) {
   mutate((s) => { s.written[id] = { got, max, t: Date.now() } })
   gainXP(Math.round(5 * got), 'Written answer marked')
+}
+/** Clear an expedition sublevel: first clear pays 20 + 10 per star; replays pay only for improved stars. */
+export function completeSublevel(id: string, stars: number) {
+  const prev = state.exp[id]?.stars ?? -1
+  mutate((s) => { s.exp[id] = { stars: Math.max(stars, s.exp[id]?.stars ?? 0), t: Date.now() }; touchDay(s) })
+  const xp = prev < 0 ? 20 + 10 * stars : Math.max(0, stars - prev) * 10
+  if (xp) gainXP(xp, prev < 0 ? 'Sublevel cleared' : 'New best')
+  checkBadges()
+  return xp
+}
+export function awardRelic(id: string) {
+  if (state.relics[id]) return false
+  mutate((s) => { s.relics[id] = Date.now() })
+  checkBadges()
+  return true
 }
 export function setSettings(p: Partial<Save['settings']>) { mutate((s) => { s.settings = { ...s.settings, ...p } }) }
 export function setName(name: string) { mutate((s) => { s.name = name.slice(0, 40) }) }

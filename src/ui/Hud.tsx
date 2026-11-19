@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { comboMult, levelOf, manaNow, MANA_MAX, onGame, titleOf, useSave, type GameEvent } from '../game/store'
 import { BADGES } from '../game/badges'
+import { Icon } from './pixel'
 
 export function Hud() {
   const s = useSave()
@@ -17,12 +18,12 @@ export function Hud() {
           <div className="meter" aria-label={`Schema XP ${lv.into} of ${lv.need}`}><i style={{ width: `${(100 * lv.into) / lv.need}%` }} /></div>
           <span className="muted mono" style={{ fontSize: '.72rem' }}>{lv.into}/{lv.need}</span>
         </div>
-        <span className="chip" title="Query Mana pays for hints. Refills 1 every 2 minutes and +3 per correct answer.">💧<div className="meter mana"><i style={{ width: `${(100 * mana) / MANA_MAX}%` }} /></div><b>{mana}</b></span>
-        <span className={'chip' + (s.combo >= 3 ? ' combo-hot' : '')} title="Consecutive first-try correct answers. Every 3 adds +0.5× XP (max 3×).">🔥 <b>{s.combo}</b>{s.combo >= 3 && <span>×{comboMult(s.combo).toFixed(1)}</span>}</span>
-        <span className="chip hide-s" title="Days in a row with study activity">📅 <b>{s.streak.days}</b>d</span>
+        <span className="chip" title="Query Mana pays for hints. Refills 1 every 2 minutes and +3 per correct answer."><Icon name="mana" size={16} /><div className="meter mana"><i style={{ width: `${(100 * mana) / MANA_MAX}%` }} /></div><b>{mana}</b></span>
+        <span className={'chip' + (s.combo >= 3 ? ' combo-hot' : '')} title="Consecutive first-try correct answers. Every 3 adds +0.5× XP (max 3×)."><Icon name="fire" size={16} /> <b>{s.combo}</b>{s.combo >= 3 && <span>×{comboMult(s.combo).toFixed(1)}</span>}</span>
+        <span className="chip hide-s" title="Days in a row with study activity"><Icon name="hourglass" size={16} /> <b>{s.streak.days}</b>d</span>
         <span className="shield-set">
-          <span className="chip" title="Entity Integrity Shield: drops when you violate primary key uniqueness or NOT NULL.">🛡️E<div className={'meter ent' + (s.shields.entity < 40 ? ' low' : '')}><i style={{ width: s.shields.entity + '%' }} /></div></span>
-          <span className="chip" title="Referential Integrity Shield: drops when a foreign key points at nothing.">🔗R<div className={'meter ref' + (s.shields.ref < 40 ? ' low' : '')}><i style={{ width: s.shields.ref + '%' }} /></div></span>
+          <span className="chip" title="Entity Integrity Shield: drops when you violate primary key uniqueness or NOT NULL."><Icon name="shield" size={16} />E<div className={'meter ent' + (s.shields.entity < 40 ? ' low' : '')}><i style={{ width: s.shields.entity + '%' }} /></div></span>
+          <span className="chip" title="Referential Integrity Shield: drops when a foreign key points at nothing."><Icon name="link" size={16} />R<div className={'meter ref' + (s.shields.ref < 40 ? ' low' : '')}><i style={{ width: s.shields.ref + '%' }} /></div></span>
         </span>
       </div>
     </div>
@@ -57,7 +58,7 @@ export function Overlays() {
       {level && (
         <div className="modal-bg" onClick={() => setLevel(null)}>
           <div className="modal" role="dialog" aria-label="Level up" onClick={(e) => e.stopPropagation()}>
-            <div className="big">⬆️</div>
+            <div className="big"><Icon name="trophy" size={64} /></div>
             <h2>Level {level.level}!</h2>
             <p>You are now a <b>{level.title}</b>.</p>
             <p className="muted small">Keep clearing quests to rise toward Principal Enterprise Data Architect.</p>

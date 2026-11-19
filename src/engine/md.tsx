@@ -120,6 +120,10 @@ function dedent(lines: string[]) {
  * whitespace/start/bracket and must contain a letter; bold may contain single asterisks.
  */
 const INLINE_RE = /(`[^`]+`)|(\[[^\]]+\]\([^)]+\))|(\*\*(?=\S)(.+?)(?<=\S)\*\*(?!\*))|((?<=^|[\s(“"'—])\*(?=[^\s*])([^*]*?[A-Za-z][^*]*?)(?<=\S)\*(?![\w]))/g
+const ENT: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }
+/** Decode the five predefined XML entities (single pass, so &amp;lt; shows as &lt;). */
+export const decodeEntities = (s: string) => s.replace(/&(lt|gt|amp|quot|apos);/g, (_m, e: string) => ENT[e])
+
 export function inline(text: string, key = 0): ReactNode {
   const parts: ReactNode[] = []
   const re = new RegExp(INLINE_RE.source, 'g')
@@ -127,17 +131,17 @@ export function inline(text: string, key = 0): ReactNode {
   let m: RegExpExecArray | null
   let n = 0
   while ((m = re.exec(text))) {
-    if (m.index > last) parts.push(text.slice(last, m.index))
+    if (m.index > last) parts.push(decodeEntities(text.slice(last, m.index)))
     const t = m[0]
-    if (m[1]) parts.push(<code key={n++}>{t.slice(1, -1)}</code>)
+    if (m[1]) parts.push(<code key={n++}>{decodeEntities(t.slice(1, -1))}</code>)
     else if (m[2]) {
       const mm = t.match(/^\[([^\]]+)\]\(([^)]+)\)$/)!
       parts.push(<a key={n++} href={mm[2]}>{mm[1]}</a>)
     } else if (m[3]) parts.push(<strong key={n++}>{inline(m[4], n)}</strong>)
-    else parts.push(<em key={n++}>{m[6]}</em>)
+    else parts.push(<em key={n++}>{decodeEntities(m[6])}</em>)
     last = m.index + t.length
   }
-  if (last < text.length) parts.push(text.slice(last))
+  if (last < text.length) parts.push(decodeEntities(text.slice(last)))
   return <Fragment key={key}>{parts}</Fragment>
 }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { HashSequence } from './Labs'
 import { emit, recordAnswer, toolLevel, useSave } from '../game/store'
 
 type Method = 'chaining' | 'linear' | 'double'
@@ -132,6 +133,7 @@ export function HashTool() {
           {trace && <div className="q-explain">{trace.note} <span className="tag">{trace.comparisons} comparison{trace.comparisons === 1 ? '' : 's'}</span></div>}
         </div>
       </div>
+      <HashSequence />
     </div>
   )
 }

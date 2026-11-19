@@ -1,5 +1,6 @@
 // Normalization Forge: decompose lecture tables from UNF/1NF to 3NF one dependency at a time.
 import { useMemo, useState } from 'react'
+import { FdWorkbench } from './Labs'
 import { candidateKeys, classifyFD, fdText, fmt, isSuperkey, lossless, projectFDs, violations, type FD } from '../engine/fd'
 import { emit, recordAnswer, toolLevel, useSave } from '../game/store'
 
@@ -103,15 +104,17 @@ export function Forge({ stage, embedded }: { stage?: string; embedded?: boolean 
   const cleared = s.tools['forge'] || 0
   const fixed = FORGE_STAGES.findIndex((x) => x.id === stage)
   const [i, setI] = useState(fixed >= 0 ? fixed : Math.min(cleared, FORGE_STAGES.length - 1))
+  const [custom, setCustom] = useState(stage === 'custom')
   return (
     <div>
       {!embedded && <p className="lede">Each table hides functional dependencies that cause anomalies. Pick the key, then split on each harmful dependency (classify it first!) until every relation is in 3NF and the anomaly meter reads zero.</p>}
       {!embedded && (
         <div className="stage-tabs">
-          {FORGE_STAGES.map((st, k) => <button key={st.id} className={(k === i ? 'on ' : '') + (k < cleared ? 'done' : '')} disabled={k > cleared && !s.settings.freeRoam} onClick={() => setI(k)}>{k + 1}. {st.title}</button>)}
+          {FORGE_STAGES.map((st, k) => <button key={st.id} className={(!custom && k === i ? 'on ' : '') + (k < cleared ? 'done' : '')} disabled={k > cleared && !s.settings.freeRoam} onClick={() => { setCustom(false); setI(k) }}>{k + 1}. {st.title}</button>)}
+          <button className={custom ? 'on' : ''} onClick={() => setCustom(true)}>🧪 Your own relation &amp; FDs</button>
         </div>
       )}
-      <ForgeStageView key={FORGE_STAGES[i].id} st={FORGE_STAGES[i]} onClear={() => { if (embedded) return; toolLevel('forge', i + 1, 60); if (i + 1 < FORGE_STAGES.length) setTimeout(() => setI(i + 1), 1200) }} />
+      {custom && !embedded ? <FdWorkbench /> : <ForgeStageView key={FORGE_STAGES[i].id} st={FORGE_STAGES[i]} onClear={() => { if (embedded) return; toolLevel('forge', i + 1, 60); if (i + 1 < FORGE_STAGES.length) setTimeout(() => setI(i + 1), 1200) }} />}
     </div>
   )
 }

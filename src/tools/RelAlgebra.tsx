@@ -4,6 +4,7 @@ import { displayName, evaluate, parseRa, RaError, sameRel, type Rel, type Step }
 import { recordAnswer, useSave } from '../game/store'
 import { CodeEditor } from '../ui/CodeEditor'
 import { inline } from '../engine/md'
+import { RaCustom } from './Labs'
 
 let cache: Promise<Record<string, Rel>> | null = null
 /** DreamHome relations (from the SQL dataset) plus Employee/Department from the Relational Operators handout. */
@@ -114,6 +115,7 @@ export function RaPlayground() {
   const [verdict, setVerdict] = useState<null | boolean>(null)
   const [names, setNames] = useState<string[]>([])
   useEffect(() => { loadRelations().then((d) => setNames(Object.keys(d))); r.run() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const [mine, setMine] = useState(false)
   const insert = (sym: string) => r.setExpr((e) => (e.trim() ? e + sym : sym.trim()))
   const check = async () => {
     if (!ch) return
@@ -125,7 +127,10 @@ export function RaPlayground() {
     setVerdict(ok)
     recordAnswer('ra-' + ch.id, 'r2', ch.d === 3 ? 'joins' : ch.id === 'ra11' ? 'division' : 'unary', ok, { firstTry: !s.attempts['ra-' + ch.id], base: 10 + 5 * ch.d })
   }
+  const tabs = <div className="stage-tabs"><button className={!mine ? 'on' : ''} onClick={() => setMine(false)}>DreamHome relations</button><button className={mine ? 'on' : ''} onClick={() => setMine(true)}>🧪 Your own relations</button></div>
+  if (mine) return <div>{tabs}<RaCustom /></div>
   return (
+    <div>{tabs}
     <div className="tool-grid">
       <div>
         {ch ? (
@@ -166,6 +171,7 @@ export function RaPlayground() {
           <div className="small muted" style={{ marginTop: 6 }}>Tip: a natural join matches on <i>every</i> common attribute name. PropertyForRent ⋈ Branch matches on street, city, postcode and branchNo, which is usually not what you want!</div>
         </div>
       </div>
+    </div>
     </div>
   )
 }

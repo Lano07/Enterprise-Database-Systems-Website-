@@ -293,7 +293,7 @@ No duplicates *today* doesn’t mean duplicates are impossible. lName looks uniq
 ## Foreign keys link relations
 **branchNo** is the primary key of Branch. In Staff, branchNo exists to match staff to their branch, so it is a **foreign key** in Staff that targets the **home relation** Branch.
 
-The DreamHome schema (primary keys first; FKs in italics):
+The DreamHome schema (the primary key is listed first: one attribute, except Viewing’s composite key {clientNo, propertyNo}; * marks a foreign key):
 \`\`\`text
 Branch (branchNo, street, city, postcode)
 Staff (staffNo, fName, lName, position, sex, DOB, salary, branchNo*)
@@ -331,8 +331,8 @@ You can’t create a staff record with branchNo **B025** unless branch B025 alre
 Your Integrity Shields protect the DreamHome database. Run each statement below and watch what happens.
 
 \`\`\`sql run
--- Entity integrity: a duplicate primary key
-INSERT INTO Branch VALUES ('B005', '1 New St', 'London', 'SW9 9ZZ');
+-- Entity integrity: part of Viewing's primary key (propertyNo) is null
+INSERT INTO Viewing VALUES ('CR76', NULL, '2013-06-01', NULL);
 \`\`\`
 
 \`\`\`sql run
@@ -408,7 +408,7 @@ Be precise with the wording of referential integrity: “**match a candidate key
       q: 'Entity integrity allows one attribute of a composite primary key to be null, as long as the other is not.',
       answer: false, explain: 'No attribute of a primary key may be null; for Viewing neither clientNo nor propertyNo may be null.' },
     { id: 'r1-ref', realm: 'r1', topic: 'integrity', kind: 'mcq', d: 2,
-      q: 'Which Staff row violates **referential integrity**? (Branches B002–B007 exist.)',
+      q: 'Which Staff row violates **referential integrity**? (The branches that exist are B002, B003, B004, B005 and B007.)',
       options: ["('SG99', …, branchNo = NULL)", "('SG98', …, branchNo = 'B003')", "('SG97', …, branchNo = 'B025')", "('SG96', …, branchNo = 'B005')"], answer: 2,
       explain: 'B025 matches no branch. A wholly null foreign key is allowed (not yet assigned).' },
     { id: 'r1-null', realm: 'r1', topic: 'integrity', kind: 'mcq', d: 1,
@@ -537,7 +537,7 @@ Be precise with the wording of referential integrity: “**match a candidate key
 ## DBMS
 - Abstraction separates physical storage from logical use, which gives **data independence**.
 - 7 functions: dictionary · storage · query processing · multi-user access control · backup & recovery · security · communication interface.
-- Architecture: Schema mods / Queries / Updates → **Query Processor** ↔ **Transaction Manager** ↔ **Storage Manager** (File Mgr + Buffer Mgr) → Storage (data + metadata).
+- Architecture: Schema mods / Queries / Updates → **Query Processor** → **Storage Manager** (File Mgr + Buffer Mgr) → Storage (data + metadata). The **Transaction Manager** works alongside: with the Query Processor to coordinate concurrent work, and with the Storage Manager to log changes for recovery.
 - Security = *may* you? Concurrency control = *how* do permitted ops coexist?
 
 ## Relational model (Codd 1970)

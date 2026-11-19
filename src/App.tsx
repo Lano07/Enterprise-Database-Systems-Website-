@@ -18,8 +18,12 @@ import { Settings } from './pages/Settings'
 import { WrittenPage } from './pages/Written'
 import { ToolsIndex, ToolPage } from './pages/Tools'
 import { Campaigns } from './pages/Campaigns'
+import { ExpeditionHome, WorldPage } from './pages/Expedition'
+import { PlayPage } from './expedition/Player'
+import { Icon } from './ui/pixel'
 
 const NAV: [string, string, string[]][] = [
+  ['#/expedition', 'Expedition', ['expedition', 'play']],
   ['#/', 'Map', ['']],
   ['#/learn', 'Learn', ['learn', 'realm', 'lesson']],
   ['#/practice', 'Quests', ['practice', 'bounty', 'raid', 'cards', 'written']],
@@ -62,6 +66,8 @@ export default function App() {
     case 'written': page = <WrittenPage key={(p1 || '') + query.toString()} id={p1} realm={query.get('realm') || undefined} />; break
     case 'tools': page = p1 ? <ToolPage key={p1 + '/' + (p2 || '')} id={p1} stage={p2} /> : <ToolsIndex />; break
     case 'campaigns': page = <Campaigns />; break
+    case 'expedition': page = p1 ? <WorldPage key={p1} realm={p1} /> : <ExpeditionHome />; break
+    case 'play': page = <PlayPage key={p1} id={p1} />; break
     default: page = <div className="page"><h1 className="title">Lost in the data lake</h1><p>That page does not exist. <a href="#/">Back to the map</a>.</p></div>
   }
 
@@ -69,10 +75,10 @@ export default function App() {
     <>
       <header className="top">
         <div className="top-in">
-          <a className="brand" href="#/"><b>DB<i>Quest</i></b><span>COMP2605 · Enterprise Architect</span></a>
+          <a className="brand" href="#/"><Icon name="coin" size={22} /><b>DB<i>Quest</i></b><span>COMP2605 · Enterprise Architect</span></a>
           <nav className="nav" aria-label="Main">
             {NAV.map(([href, label, keys]) => (
-              <a key={href} href={href} className={keys.includes(p0) ? 'on' : ''} aria-label={label === '⚙' ? 'Settings' : undefined}>{label}</a>
+              <a key={href} href={href} className={(keys.includes(p0) ? 'on' : '') + (href === '#/expedition' ? ' exp-link' : '')} aria-label={label === '⚙' ? 'Settings' : undefined}>{href === '#/expedition' && <Icon name="compass" size={16} />}{label === '⚙' ? <Icon name="gear" size={16} /> : label}</a>
             ))}
           </nav>
         </div>

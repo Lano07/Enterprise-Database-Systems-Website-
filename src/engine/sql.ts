@@ -8,6 +8,8 @@ export function loadSql() {
   if (!SQL) SQL = initSqlJs({ locateFile: () => import.meta.env.BASE_URL + 'sql-wasm.wasm' })
   return SQL
 }
+/** Inject an already-initialised sql.js module (used by Node-side content checks). */
+export function useSqlModule(m: Promise<SqlJsStatic>) { SQL = m }
 
 export interface ResultSet { columns: string[]; values: unknown[][] }
 export interface RunResult { sets: ResultSet[]; error?: string; changes: number; ms: number; breach?: 'entity' | 'ref'; note?: string }
@@ -55,11 +57,11 @@ export function explainError(msg: string): string {
     return 'Referential integrity breach: a foreign key value must match a candidate key value in its home relation, or be wholly null. Either the parent row does not exist, or you tried to delete/update a parent that child rows still reference.'
   if (/UNIQUE constraint failed: (\w+)\.(\w+)/i.test(msg)) {
     const m = msg.match(/UNIQUE constraint failed: ([\w.,\s]+)/i)!
-    return `Entity integrity breach: duplicate value for ${m[1].trim()}. A primary (or unique) key must identify every tuple uniquely; no two tuples may share it.`
+    return `Key violation: duplicate value for ${m[1].trim()}. A primary (or other candidate/unique) key must identify every tuple uniquely, so no two tuples may share it.`
   }
   if (/NOT NULL constraint failed: ([\w.]+)/i.test(msg)) {
     const m = msg.match(/NOT NULL constraint failed: ([\w.]+)/i)!
-    return `Entity integrity breach: ${m[1]} cannot be null. No attribute of a primary key may be null (and NOT NULL columns must have a value).`
+    return `NOT NULL violation: ${m[1]} cannot be null. If it is part of the primary key this is an entity integrity breach (no attribute of a primary key may be null); otherwise the column was declared NOT NULL.`
   }
   if (/no such table: (\w+)/i.test(msg)) return `There is no relation called “${msg.match(/no such table: (\w+)/i)![1]}”. Check the schema panel for the exact table names.`
   if (/no such column: ([\w.]+)/i.test(msg)) return `There is no attribute “${msg.match(/no such column: ([\w.]+)/i)![1]}”. Check spelling and which table it belongs to (qualify it, e.g. s.branchNo, if two tables share the name).`

@@ -4,6 +4,9 @@ import type { RealmId } from '../content/types'
 import { mastery, topicKey, useSave } from '../game/store'
 import { bossReady, isUnlocked, realmProgress, topicName } from '../game/progress'
 import { TOOL_META } from '../tools/registry'
+import { worldOf } from '../expedition/worlds'
+import { levelsOf } from '../expedition'
+import { Icon, REALM_ICON } from '../ui/pixel'
 
 export function LearnIndex() {
   const s = useSave()
@@ -50,10 +53,11 @@ export function RealmPage({ id }: { id: string }) {
     <div className="page">
       <div className="crumbs"><a href="#/">Map</a><span>›</span><span>Realm {r.n}</span></div>
       <div className="row" style={{ marginTop: 6 }}>
-        <span style={{ fontSize: '2rem' }}>{r.icon}</span>
+        <span className="rn-ic" style={{ display: 'grid', placeItems: 'center', width: 56, height: 56, background: 'var(--sunk)', border: `2px solid ${r.color}`, clipPath: 'var(--notch-s)' }}><Icon name={REALM_ICON[r.id] || 'book'} size={34} /></span>
         <div><div className="title" style={{ color: r.color }}>Realm {r.n}: {r.title}</div><div className="muted small">From lecture module {r.source}</div></div>
       </div>
       <aside className="call call-story"><div className="call-t">Mission briefing</div><p>{r.story}</p></aside>
+      {levelsOf(r.id).length > 0 && <a className="quest" href={`#/expedition/${r.id}`} style={{ borderColor: 'var(--gold)', marginBottom: 14 }}><span className="qi">🧭</span><span className="qt"><b>Play this realm as World {worldOf(r.id)?.n}: {worldOf(r.id)?.place}</b><span>{levelsOf(r.id).length} story levels · {levelsOf(r.id).reduce((a, l) => a + l.sublevels.length, 0)} interactive sublevels</span></span><span className="tag acc">EXPEDITION ▶</span></a>}
       <p className="lede">{r.blurb}</p>
 
       {!open && (

@@ -31,7 +31,7 @@ The registry keeps one big table of students, courses and grades. Every time som
 | 85871 | David Brown | COMP370 | Computer Graphics | 2 | A |
 | 88701 | Roger Flo | COMP420 | Database Systems | 4 | B |
 | 98733 | Randy Martin | COMP420 | Database Systems | 4 | A |
-| 98733 | Jack Smith | COMP455 | Analysis of Algorithms | 4 | C |
+| 98744 | Jack Smith | COMP455 | Analysis of Algorithms | 4 | C |
 
 | Anomaly | What goes wrong in this table |
 |---|---|
@@ -183,7 +183,7 @@ The original relation can be **recreated by joining** the four through their PK/
 A suitable set of relations has the **minimal number of attributes** needed, **closely related attributes** (FDs) in the same relation, and **minimal redundancy** (except foreign keys needed for joins). Benefits: easier for users to access and maintain the data, and minimal storage.
 
 :::exam Lecture Task 5
-CLASS ENROLLMENT resolves STUDENT–CLASS. If it holds attributes that depend on only one part of its composite key (e.g. a class name that depends on the class id alone), it **violates 2NF**: move them to CLASS (or STUDENT).
+CLASS ENROLLMENT resolves STUDENT–CLASS, so it is identified by (student number, class id). **grade** depends on both parts, but **room** describes where the class meets and depends on the class id alone, so the ERD **violates 2NF**. Fix it by moving room (and any other ENROLLMENT attribute that describes only the class) to CLASS.
 :::
 
 :::tip Practise
@@ -226,8 +226,8 @@ The [Normalization Forge](#/tools/forge) lets you split real tables from these l
       options: ['it has no transitive dependencies', 'every non-key attribute is fully functionally dependent on the whole primary key', 'it has a single-attribute key', 'it has no nulls'], answer: 1,
       explain: '2NF removes partial dependencies on part of a composite key.' },
     { id: 'r4-auto2nf', realm: 'r4', topic: '2nf', kind: 'tf', d: 1,
-      q: 'A 1NF relation whose primary key is a single attribute is automatically in at least 2NF.',
-      answer: true, explain: 'A partial dependency needs a proper part of a composite key, and a single attribute has none.' },
+      q: 'A 1NF relation whose only candidate key is a single attribute is automatically in at least 2NF.',
+      answer: true, explain: 'A partial dependency needs a proper part of a composite candidate key, and a single attribute has none. If a composite alternate key exists, it must still be checked.' },
     { id: 'r4-clientrental', realm: 'r4', topic: '3nf', kind: 'multi', d: 3,
       q: 'Which relations appear in the **3NF** decomposition of ClientRental? Select all.',
       options: ['Client(clientNo, cName)', 'Rental(clientNo, propertyNo, rentStart, rentFinish)', 'PropertyOwner(propertyNo, pAddress, rent, ownerNo, oName)', 'PropertyForRent(propertyNo, pAddress, rent, ownerNo)', 'Owner(ownerNo, oName)'], answer: [0, 1, 3, 4],

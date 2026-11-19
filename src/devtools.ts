@@ -5,7 +5,7 @@ import { evaluate, parseRa } from './engine/ra'
 import { loadRelations, RA_CHALLENGES } from './tools/RelAlgebra'
 
 export function install() {
-  ;(window as unknown as Record<string, unknown>).__dbq = { checkAll, forgeCheck, bptCheck }
+  ;(window as unknown as Record<string, unknown>).__dbq = { checkAll, forgeCheck, bptCheck, checkExpeditions: async () => (await import('./expedition/validate')).validateExpeditions({ dom: true }) }
 }
 
 /** Replays the lecture's B+ tree sequences and reports the resulting shapes. */

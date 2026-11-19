@@ -5,6 +5,10 @@ export interface Badge { id: string; name: string; desc: string; icon: string; t
 const realms = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10']
 
 export const BADGES: Badge[] = [
+  { id: 'exp-first', name: 'Into the Ruins', desc: 'Clear your first Expedition sublevel.', icon: '🗺️', test: (s) => Object.keys(s.exp || {}).length >= 1 },
+  { id: 'exp-25', name: 'Seasoned Explorer', desc: 'Clear 25 Expedition sublevels.', icon: '🧭', test: (s) => Object.keys(s.exp || {}).length >= 25 },
+  { id: 'exp-perfect', name: 'Flawless Run', desc: 'Earn 3 stars on 10 sublevels.', icon: '⭐', test: (s) => Object.values(s.exp || {}).filter((e) => e.stars >= 3).length >= 10 },
+  { id: 'relics-10', name: 'Relic Hunter', desc: 'Collect 10 history relics.', icon: '🏺', test: (s) => Object.keys(s.relics || {}).length >= 10 },
   { id: 'first-lesson', name: 'Hired!', desc: 'Clear your first lesson.', icon: '🎫', test: (s) => Object.keys(s.lessons).length >= 1 },
   { id: 'ten-lessons', name: 'Rising Apprentice', desc: 'Clear 10 lessons.', icon: '📘', test: (s) => Object.keys(s.lessons).length >= 10 },
   { id: 'all-lessons', name: 'Walking Textbook', desc: 'Clear every lesson.', icon: '🏛️' },

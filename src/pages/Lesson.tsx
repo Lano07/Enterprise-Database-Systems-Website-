@@ -8,6 +8,8 @@ import { QuestionCard } from '../ui/QuestionCard'
 import { SqlBlock } from '../ui/SqlBlock'
 import { highlight } from '../ui/CodeEditor'
 import { Widget } from '../tools/widgets'
+import { LEVELS } from '../expedition'
+import { Icon } from '../ui/pixel'
 
 export function LessonPage({ id }: { id: string }) {
   const s = useSave()
@@ -42,6 +44,9 @@ export function LessonPage({ id }: { id: string }) {
           <h1 className="title">{lesson.title}</h1>
           <div className="muted small">{lesson.mins} min · Source: {lesson.src.join(', ')} {done && <span className="tag ok">cleared</span>}</div>
           {!open && <div className="maint" style={{ marginTop: 12 }}>🔒 This realm is still locked, but you can read ahead. Challenges here still earn XP.</div>}
+          {(() => { const lv = LEVELS.find((l) => l.lesson === id); if (!lv) return null; const next = lv.sublevels.find((x) => !s.exp[x.id]) || lv.sublevels[0]; return (
+            <a className="quest" href={`#/play/${next.id}`} style={{ marginTop: 12, borderColor: 'var(--gold)' }}><span className="qi"><Icon name="compass" size={18} /></span><span className="qt"><b>Learn this by playing: Expedition level “{lv.title}”</b><span>{lv.sublevels.length} interactive sublevels · {lv.sublevels.filter((x) => s.exp[x.id]).length} cleared · story, hands-on challenges and history relics</span></span><span className="tag acc">PLAY ▶</span></a>
+          ) })()}
           <Md src={lesson.body} hooks={{
             question: (qid) => {
               const q = questionById(qid)

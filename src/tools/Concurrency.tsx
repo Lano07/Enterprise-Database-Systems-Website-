@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { RecoveryLab, ScheduleLab } from './Labs'
 import { emit, recordAnswer, toolLevel, useSave } from '../game/store'
 
 // ---------------- schedule engine ----------------
@@ -30,7 +31,7 @@ export function topo(nodes: number[], edges: Map<string, string>): number[] | nu
   return out.length === nodes.length ? out : null
 }
 
-function Graph({ nodes, edges, hl }: { nodes: number[]; edges: string[]; hl?: string[] }) {
+export function Graph({ nodes, edges, hl }: { nodes: number[]; edges: string[]; hl?: string[] }) {
   const R = 70, cx = 130, cy = 95
   const pos = (i: number) => ({ x: cx + R * Math.cos((2 * Math.PI * i) / nodes.length - Math.PI / 2), y: cy + R * Math.sin((2 * Math.PI * i) / nodes.length - Math.PI / 2) })
   const P = new Map(nodes.map((n, i) => [n, pos(i)]))
@@ -341,18 +342,21 @@ export function Concurrency({ stage }: { stage?: string }) {
   const s = useSave()
   const cleared = s.tools['concurrency'] || 0
   const [i, setI] = useState(Math.min(Number(stage) || cleared, STAGES.length - 1))
+  const [lab, setLab] = useState<'' | 'schedule' | 'recovery'>(stage === 'schedule' || stage === 'recovery' ? stage : '')
   const win = (k: number) => () => { toolLevel('concurrency', k + 1, 50); emit({ type: 'toast', text: `💣 ${STAGES[k]} defused!`, tone: 'ok' }) }
   return (
     <div>
       <p className="lede">Interleaved transactions are ticking bombs. Step through each schedule, name the problem, and defuse it with locks, graphs, timestamps and the transaction log.</p>
-      <div className="stage-tabs">{STAGES.map((t, k) => <button key={t} className={(k === i ? 'on ' : '') + (k < cleared ? 'done' : '')} disabled={k > cleared && !s.settings.freeRoam} onClick={() => setI(k)}>{k + 1}. {t}</button>)}</div>
-      {i === 0 && <AnomalyReplay key="lost" id="lost" onSolved={win(0)} />}
-      {i === 1 && <AnomalyReplay key="dirty" id="dirty" onSolved={win(1)} />}
-      {i === 2 && <AnomalyReplay key="analysis" id="analysis" onSolved={win(2)} />}
-      {i === 3 && <PrecedenceBuilder onSolved={win(3)} />}
-      {i === 4 && <TwoPLChecker onSolved={win(4)} />}
-      {i === 5 && <DeadlockStage onSolved={win(5)} />}
-      {i === 6 && <RecoveryLists onSolved={win(6)} />}
+      <div className="stage-tabs">{STAGES.map((t, k) => <button key={t} className={(!lab && k === i ? 'on ' : '') + (k < cleared ? 'done' : '')} disabled={k > cleared && !s.settings.freeRoam} onClick={() => { setLab(''); setI(k) }}>{k + 1}. {t}</button>)}<button className={lab === 'schedule' ? 'on' : ''} onClick={() => setLab('schedule')}>🧪 Your own schedule</button><button className={lab === 'recovery' ? 'on' : ''} onClick={() => setLab('recovery')}>🧪 Your own log</button></div>
+      {!lab && i === 0 && <AnomalyReplay key="lost" id="lost" onSolved={win(0)} />}
+      {!lab && i === 1 && <AnomalyReplay key="dirty" id="dirty" onSolved={win(1)} />}
+      {!lab && i === 2 && <AnomalyReplay key="analysis" id="analysis" onSolved={win(2)} />}
+      {!lab && i === 3 && <PrecedenceBuilder onSolved={win(3)} />}
+      {!lab && i === 4 && <TwoPLChecker onSolved={win(4)} />}
+      {!lab && i === 5 && <DeadlockStage onSolved={win(5)} />}
+      {!lab && i === 6 && <RecoveryLists onSolved={win(6)} />}
+      {lab === 'schedule' && <ScheduleLab />}
+      {lab === 'recovery' && <RecoveryLab />}
     </div>
   )
 }

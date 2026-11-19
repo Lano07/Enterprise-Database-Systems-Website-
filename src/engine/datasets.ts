@@ -5,13 +5,13 @@ export interface Dataset { id: string; name: string; desc: string; ddl: string }
 
 const DREAMHOME = `
 CREATE TABLE Branch (
-  branchNo  VARCHAR(4)  PRIMARY KEY,
+  branchNo  VARCHAR(4)  NOT NULL PRIMARY KEY,
   street    VARCHAR(25) NOT NULL,
   city      VARCHAR(15) NOT NULL,
   postcode  VARCHAR(8)  NOT NULL UNIQUE
 );
 CREATE TABLE Staff (
-  staffNo   VARCHAR(5)  PRIMARY KEY,
+  staffNo   VARCHAR(5)  NOT NULL PRIMARY KEY,
   fName     VARCHAR(15) NOT NULL,
   lName     VARCHAR(15) NOT NULL,
   position  VARCHAR(10) NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE Staff (
   branchNo  VARCHAR(4)  REFERENCES Branch(branchNo)
 );
 CREATE TABLE PrivateOwner (
-  ownerNo   VARCHAR(5)  PRIMARY KEY,
+  ownerNo   VARCHAR(5)  NOT NULL PRIMARY KEY,
   fName     VARCHAR(15) NOT NULL,
   lName     VARCHAR(15) NOT NULL,
   address   VARCHAR(50) NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE PrivateOwner (
   eMail     VARCHAR(50)
 );
 CREATE TABLE PropertyForRent (
-  propertyNo VARCHAR(5)  PRIMARY KEY,
+  propertyNo VARCHAR(5)  NOT NULL PRIMARY KEY,
   street     VARCHAR(25) NOT NULL,
   city       VARCHAR(15) NOT NULL,
   postcode   VARCHAR(8),
@@ -41,7 +41,7 @@ CREATE TABLE PropertyForRent (
   branchNo   VARCHAR(4)  NOT NULL REFERENCES Branch(branchNo)
 );
 CREATE TABLE Client (
-  clientNo  VARCHAR(5)  PRIMARY KEY,
+  clientNo  VARCHAR(5)  NOT NULL PRIMARY KEY,
   fName     VARCHAR(15) NOT NULL,
   lName     VARCHAR(15) NOT NULL,
   telNo     VARCHAR(13),
@@ -57,7 +57,7 @@ CREATE TABLE Viewing (
   PRIMARY KEY (clientNo, propertyNo)
 );
 CREATE TABLE Registration (
-  clientNo   VARCHAR(5) PRIMARY KEY REFERENCES Client(clientNo),
+  clientNo   VARCHAR(5) NOT NULL PRIMARY KEY REFERENCES Client(clientNo),
   branchNo   VARCHAR(4) NOT NULL REFERENCES Branch(branchNo),
   staffNo    VARCHAR(5) NOT NULL REFERENCES Staff(staffNo),
   dateJoined DATE NOT NULL

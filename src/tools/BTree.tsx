@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { BptLab } from './Labs'
 import { afterInsert8, BPlusTree, lectureTree, type BNode, type Snap } from '../engine/bptree'
 import { emit, recordAnswer, toolLevel, useSave } from '../game/store'
 
@@ -70,19 +71,20 @@ function Stepper({ snaps, m }: { snaps: Snap[]; m: number }) {
 // ---------------- the Grove ----------------
 const STAGES = ['Trace a search', 'Insert 8 (d = 2)', 'Build from empty (max 3 keys)', 'Delete 22, 20, 24'] as const
 
-export function BTreeTool() {
+export function BTreeTool({ stage }: { stage?: string } = {}) {
   const s = useSave()
   const cleared = s.tools['btree'] || 0
   const [st, setSt] = useState<number>(Math.min(cleared, 3))
-  const [free, setFree] = useState(false)
+  const [free, setFree] = useState<false | 'free' | 'lab'>(stage === 'custom' ? 'lab' : false)
   return (
     <div>
       <p className="lede">Grow and prune B+ trees using the lecture’s rules. Every step shows the page that changes, and overflows and underflows are outlined in red.</p>
       <div className="stage-tabs">
         {STAGES.map((t, k) => <button key={t} className={(!free && k === st ? 'on ' : '') + (k < cleared ? 'done' : '')} disabled={k > cleared && !s.settings.freeRoam} onClick={() => { setFree(false); setSt(k) }}>{k + 1}. {t}</button>)}
-        <button className={free ? 'on' : ''} onClick={() => setFree(true)}>🧪 Free play</button>
+        <button className={free === 'lab' ? 'on' : ''} onClick={() => setFree('lab')}>🧪 Your own keys (script)</button>
+        <button className={free === 'free' ? 'on' : ''} onClick={() => setFree('free')}>🧪 Free play</button>
       </div>
-      {free ? <FreePlay /> : st === 0 ? <SearchStage key="s0" /> : st === 1 ? <InsertStage key="s1" /> : st === 2 ? <BuildStage key="s2" /> : <DeleteStage key="s3" />}
+      {free === 'lab' ? <BptLab /> : free === 'free' ? <FreePlay /> : st === 0 ? <SearchStage key="s0" /> : st === 1 ? <InsertStage key="s1" /> : st === 2 ? <BuildStage key="s2" /> : <DeleteStage key="s3" />}
     </div>
   )
 }

@@ -40,7 +40,7 @@ export function Settings() {
       <div className="card" style={{ display: 'grid', gap: 12 }}>
         <label className="row">Theme
           <select value={s.settings.theme} onChange={(e) => setSettings({ theme: e.target.value as 'auto' | 'light' | 'dark' })}>
-            <option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option>
+            <option value="auto">Pixel Night (default)</option><option value="light">Parchment (light)</option><option value="dark">Pixel Night (always)</option>
           </select>
         </label>
         <label className="row"><input type="checkbox" checked={s.settings.motion} onChange={(e) => setSettings({ motion: e.target.checked })} /> Animations and confetti</label>

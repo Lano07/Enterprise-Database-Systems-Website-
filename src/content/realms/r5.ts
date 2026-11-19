@@ -178,7 +178,7 @@ CREATE empty hash table H
 FOR EACH book IN Book                       -- build
   H[h(book.BookId)].append(book)
 FOR EACH loan IN Loan                       -- probe
-  IF loan.DateOut = '2015-03-27' THEN
+  IF loan.DateOut = '27-10-2005' THEN
     FOR EACH book IN H[h(loan.BookId)]
       IF book.BookId = loan.BookId THEN OUTPUT book.BookId, book.BookName
 DROP H
@@ -279,7 +279,7 @@ Beat the read budget on five contracts in the [Query Optimizer Tycoon](#/tools/o
       model: 'Step 1, query decomposition: the scanner identifies tokens; the parser checks syntax and builds an internal query tree; the validator checks that relation and attribute names are valid and meaningful. Step 2, query optimization: the optimizer evaluates candidate execution strategies using statistics and I/O, CPU and communication costs, and selects the lowest-cost plan. Step 3, code generation: code is generated to execute the plan in interpreted or compiled mode. Step 4, runtime database processing: the runtime processor executes the code and returns the result or an error. Query tree: leaves Loan and Book; σ DateOut = 27-Mar-2007 above Loan; ⋈ Loan.BookId = Book.BookId joining that result with Book; π BookId, BookName at the root. Restricting first is preferred because fewer tuples reach the join, which is the expensive operation.',
       points: ['Scanning described', 'Parsing described (syntax + query tree)', 'Validation described', 'Optimization (cost-based, statistics)', 'Code generation (interpreted/compiled)', 'Runtime processing', 'Correct query tree', 'Restrict-before-join justification'] },
     { id: 'r5-w2', realm: 'r5', topic: 'nested-loop', marks: 9,
-      q: 'Using Book (5 records) and Loan (10 records), write the algorithm and work out the effort for (a) a nested loop join with Book as outer, (b) an index join with an index on Book.BookId, and (c) a hash join. State when each works well.',
+      q: 'Using Book (5 records) and Loan (10 records) and the query that finds the BookId and BookName of all books borrowed on 27-10-2005 (5 of the 10 Loan rows have that DateOut), write the algorithm and work out the effort for (a) a nested loop join with Book as outer, (b) an index join with an index on Book.BookId, and (c) a hash join. State when each works well.',
       model: '(a) For each Book record, scan all Loan records and output pairs where BookId matches and DateOut = 27-10-2005: 5 × 10 = 50 comparisons; works well when the outer table is small or predicates reduce qualifying outer rows. (b) Book (indexed) is the inner table. Scan Loan once (10 reads); for each of the 5 rows with DateOut = 27-10-2005, SEEK Book via the BookId index: 5 lookups, no inner scans; works well when an index exists on the inner join column and few outer rows qualify. (c) Build a hash table on Book (5 reads, hashing BookId into buckets); probe with Loan (10 reads), hashing each qualifying row’s BookId and comparing actual values in the bucket: each input is read once (15 reads); works well for large unsorted inputs without a useful index when the smaller input fits in memory, otherwise partitioning adds I/O.',
       points: ['Nested loop algorithm', '50 comparisons', 'Nested loop conditions', 'Index join: indexed table is inner', 'Index join: 5 seeks after one scan', 'Index join conditions', 'Hash build/probe phases', 'Each input read once', 'Hash join conditions incl. memory'] },
   ],

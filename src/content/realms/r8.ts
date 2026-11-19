@@ -342,7 +342,7 @@ GROUP BY d.deptno, d.dname;
 ## Subquery shapes
 | Shape | Use with | Watch out |
 |---|---|---|
-| One value (one row, one column) | =, <, > … | must really return one row |
+| One value (one column, at most one row) | =, <, > … | more than one row is an error; zero rows gives NULL, so the comparison is unknown |
 | One column, many rows | IN, NOT IN, ANY, ALL | NULLs change the result |
 | Several columns | tuple comparison / tuple IN | positions and types must match |
 | Rows in FROM | inline view | acts as a named row source |
@@ -598,8 +598,8 @@ SELECT P_Code, P_Onhand, P_Min, P_Reorder FROM Product WHERE P_Code = 'PRI/XL2';
       explain: 'Count children, not outer-join placeholders: OPERATIONS should show 0.' },
     { id: 'r8-notin', realm: 'r8', topic: 'subqueries', kind: 'mcq', d: 3,
       q: 'SELECT ename FROM emp WHERE empno NOT IN (SELECT mgr FROM emp) returns no rows, because…',
-      options: ['Every employee is a manager', 'The subquery contains a NULL (KING has no manager), so every NOT IN comparison is unknown', 'NOT IN is not valid SQL', 'empno is the primary key'], answer: 1,
-      explain: 'Filter inner NULLs (WHERE mgr IS NOT NULL) or use NOT EXISTS.' },
+      options: ['Every employee is a manager', 'The subquery result contains a NULL (KING has no manager), so NOT IN can never be TRUE: it is FALSE for managers and UNKNOWN for everyone else', 'NOT IN is not valid SQL', 'empno is the primary key'], answer: 1,
+      explain: 'x NOT IN (a, b, NULL) means x <> a AND x <> b AND x <> NULL. The last comparison is UNKNOWN, so the whole condition is FALSE (if x matches a manager) or UNKNOWN, never TRUE. Filter inner NULLs (WHERE mgr IS NOT NULL) or use NOT EXISTS.' },
     { id: 'r8-exists', realm: 'r8', topic: 'subqueries', kind: 'mcq', d: 2,
       q: 'In SELECT v.V_Name FROM Vendor v WHERE EXISTS (SELECT 1 FROM Product p WHERE p.V_Code = v.V_Code), the subquery is…',
       options: ['Uncorrelated', 'Correlated: it refers to the outer row v', 'A view', 'An inline view'], answer: 1,

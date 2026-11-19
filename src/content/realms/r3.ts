@@ -74,7 +74,7 @@ A **recursive** relationship is one in which the **same entity type participates
 ## Attribute and attribute domain
 An **attribute** is a property of an entity **or a relationship** type. Its **domain** is the set of allowable values, e.g. rooms is an integer between 1 and 15. Attributes may share a domain (the addresses of Branch, PrivateOwner and BusinessOwner), and domains can be composed of sub-domains (address = street + city + postcode).
 
-## Four classifications
+## Attribute classifications (simple/composite, single-/multi-valued, derived)
 | Attribute | Definition | Example |
 |---|---|---|
 | **Simple** (atomic) | A single component with an independent existence; cannot be subdivided | position, salary of Staff |
@@ -190,7 +190,7 @@ The Academic Database task gives cardinalities as paired sentences, which is exa
 {{q:r3-task1}}
 
 :::tip Not every rule fits a line
-“A member of staff receives an extra day’s holiday for every year of employment” is hard to show in an ER model. Occupancy limits and date clashes are also aggregate rules that need extra validation (a CHECK, trigger or application rule).
+“A member of staff receives an extra day’s holiday for every year of employment” is hard to show in an ER model. Occupancy limits (an aggregate rule) and date clashes (a cross-record rule) also need extra validation, such as a trigger or an application check. An ordinary row-level CHECK constraint cannot count or compare other rows.
 :::
 `,
     },
@@ -219,7 +219,7 @@ Assignment (EmpNum*, ProjectNum*, DateStarted, NumHours)   -- PK = (EmpNum, Proj
 - Composite PK **(EmpNum, ProjectNum)**: each pair occurs once, and either identifier may repeat.
 - Both components are also **foreign keys**: {PK, FK}.
 - **DateStarted** and **NumHours** describe the *assignment*: they are attributes of the relationship.
-- The M:N becomes **two 1:\* relationships**: Employee 1..1 to 1..\* Assignment, and Project 1..1 to 0..\* Assignment. *Repeat identifiers, not entity facts.*
+- The M:N becomes **two 1:\* relationships**: Employee 1..1 to 0..\* Assignment (an employee may have no assignments, from the 0..\* beside Project) and Project 1..1 to 1..\* Assignment (every project has at least one employee, from the 1..\* beside Employee). The bridge keeps the original minimums and maximums. *Repeat identifiers, not entity facts.*
 
 {{w:mn-demo}}
 
@@ -345,7 +345,7 @@ Set multiplicities from business rules and resolve M:N relationships in the [ERD
       points: ['Multiplicity defined', 'Cardinality = maximum values', 'Participation = minimum values, opposite side', 'Manages multiplicities correct', 'Manages participation explained (branch mandatory, staff optional)', 'Oversees multiplicities correct', 'Advertises multiplicities correct', 'Links multiplicity to business rules'] },
     { id: 'r3-w2', realm: 'r3', topic: 'mn-resolve', marks: 7,
       q: 'An employee may be assigned to many projects and a project can have many employees. Explain why foreign keys alone cannot represent this, and show how a bridge entity resolves it (relational schema, keys and multiplicities).',
-      model: 'Putting EmpNum in Project forces one Project row per assigned employee, so ProjectNum is no longer unique and every project fact repeats (e.g. 40 attributes × 200 employees = 8,000 values), causing update problems; putting ProjectNum in Employee repeats employee facts in the same way. Introduce Assignment(EmpNum, ProjectNum, DateStarted, NumHours) with composite PK (EmpNum, ProjectNum); EmpNum references Employee and ProjectNum references Project. DateStarted and NumHours are attributes of the relationship. The M:N becomes two 1:* relationships: Employee 1..1 to 1..* Assignment and Project 1..1 to 0..* Assignment. Identifiers repeat, entity facts do not.',
+      model: 'Putting EmpNum in Project forces one Project row per assigned employee, so ProjectNum is no longer unique and every project fact repeats (e.g. 40 attributes × 200 employees = 8,000 values), causing update problems; putting ProjectNum in Employee repeats employee facts in the same way. Introduce Assignment(EmpNum, ProjectNum, DateStarted, NumHours) with composite PK (EmpNum, ProjectNum); EmpNum references Employee and ProjectNum references Project. DateStarted and NumHours are attributes of the relationship. The M:N becomes two 1:* relationships: Employee 1..1 to 0..* Assignment (an employee may have no assignments) and Project 1..1 to 1..* Assignment (every project has at least one employee); the bridge keeps the original minimums and maximums. Identifiers repeat, entity facts do not.',
       points: ['FK in Project repeats project facts / violates PK', 'FK in Employee repeats employee facts', 'Bridge entity named with attributes', 'Composite PK stated', 'Both components are FKs', 'Relationship attributes placed in bridge', 'Two 1:* relationships with multiplicities'] },
     { id: 'r3-w3', realm: 'r3', topic: 'attributes', marks: 6,
       q: 'Define simple, composite, multi-valued and derived attributes, give a DreamHome example of each, and show how each is written in UML.',

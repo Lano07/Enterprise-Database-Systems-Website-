@@ -322,8 +322,8 @@ A **collision** occurs when **different keys produce the same hash value**. A un
 
   sql: [
     { id: 'r6-s1', realm: 'r6', topic: 'bpt-search', title: 'Range query', dataset: 'dreamhome', d: 1,
-      prompt: 'A B+ tree index on salary makes range queries cheap. List staffNo and salary for staff earning **between 9000 and 20000** inclusive, ordered by salary.',
-      solution: 'SELECT staffNo, salary FROM Staff WHERE salary BETWEEN 9000 AND 20000 ORDER BY salary;', ordered: true },
+      prompt: 'A B+ tree index on salary makes range queries cheap. List staffNo and salary for staff earning **between 9000 and 20000** inclusive, ordered by salary, then staffNo.',
+      solution: 'SELECT staffNo, salary FROM Staff WHERE salary BETWEEN 9000 AND 20000 ORDER BY salary, staffNo;', ordered: true },
   ],
 
   codex: `
@@ -331,7 +331,7 @@ A **collision** occurs when **different keys produce the same hash value**. A un
 - Internal: m separators means m + 1 children. Root: ≥ 1 separator. Leaves: sorted key + rid, linked.
 - Routing: **max(L) < s ≤ min(R)**; equality goes right; always finish at a leaf.
 - Range: descend once, then follow the leaf links.
-- Page reads = levels (3 cold / 2 with the root cached for 3 levels).
+- Equality-search page reads = levels (3 cold / 2 with the root cached for 3 levels); a range scan adds one read per further leaf (34–63: 5 cold / 4 with the root cached).
 
 ## Insert
 Leaf overflow (2d+1): split **d | d+1**, **copy up** the first key of the right leaf. Internal overflow: **push up** the middle. A root split adds a level.

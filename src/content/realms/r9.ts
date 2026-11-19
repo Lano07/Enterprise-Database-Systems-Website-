@@ -50,7 +50,7 @@ Relational data fits easily: a table becomes { row: { name: "John", phone: 3634 
 - **Tags**: start tag &lt;book&gt;, end tag &lt;/book&gt;.
 - **Element**: everything from an opening tag to its matching closing tag; elements **nest**.
 - **Empty element**: &lt;red&gt;&lt;/red&gt;, abbreviated **&lt;red/&gt;**.
-- **Attribute**: name='value' inside the start tag; zero or more per element; values in " or ' quotes; separated by white space; no space between name and =.
+- **Attribute**: name='value' inside the start tag; zero or more per element; values in " or ' quotes; separated by white space (white space around = is allowed).
 - An **XML document** has **a single root element**.
 - **Well-formed**: matching, properly nested tags (plus one root, quoted attributes…).
 - **Valid**: well-formed **and conforms to a schema** (DTD or XML Schema).
@@ -89,7 +89,7 @@ Relational data fits easily: a table becomes { row: { name: "John", phone: 3634 
 <person id="o456"><name>Mary</name><children idref="o123 o555"/></person>
 <person id="o123" mother="o456"><name>John</name></person>
 \`\`\`
-ID and IDREF attributes **identify objects uniquely** and create relationships, so the document is a **graph**, not just a tree. (XPath child steps follow nesting, not IDREFs.)
+When a DTD declares them as **ID** and **IDREF/IDREFS** attributes, ids **identify objects uniquely** and references create relationships, so the document becomes a **graph**, not just a tree. (An attribute merely *named* idref has no reference meaning without that declaration, and a list of references such as "o123 o555" needs **IDREFS**. XPath child steps follow nesting, not references.)
 
 {{q:r9-idref}}
 `,
@@ -109,7 +109,7 @@ A DTD is *sort of like a schema, but not really*: a BNF-style grammar, inherited
 \`\`\`
 
 ## !ELEMENT content types
-**Other elements** (a regular expression) · **#PCDATA** (text) · **EMPTY** (no content) · **ANY** (no checking).
+**Other elements** (a regular expression) · **#PCDATA** (text) · **EMPTY** (no content) · **ANY** (any mix of declared elements and text, in any order; the children themselves must still be declared and are validated).
 
 | Expression | Meaning |
 |---|---|
@@ -276,7 +276,7 @@ WHERE XMLEXISTS('/PROFILE/LOCATION[CITY="Couva"]' PASSING m.card);
     { id: 'r9-wellformed', realm: 'r9', topic: 'xml-basics', kind: 'mcq', d: 2,
       q: 'Which document is **well-formed**?',
       options: ['<a><b></a></b>', '<a><b/></a><c/>', '<Book>Text</book>', '<a x="1"><b>Hi</b></a>'], answer: 3,
-      explain: 'Option 1 interleaves tags; option 2 has two root elements; option 3 mismatches case (XML is case-sensitive).' },
+      explain: '<a><b></a></b> interleaves its tags; <a><b/></a><c/> has two root elements; <Book>Text</book> mismatches case (XML is case-sensitive). Only <a x="1"><b>Hi</b></a> has one root, properly nested tags and a quoted attribute.' },
     { id: 'r9-entities', realm: 'r9', topic: 'xml-basics', kind: 'fill', d: 1,
       q: 'Which entity do you write inside XML text to represent the < character?',
       accept: ['&lt;', '&lt'], explain: 'XML data must not contain raw < or >: use &lt; and &gt; (also &amp;, &quot;, &apos;).' },
@@ -338,7 +338,7 @@ WHERE XMLEXISTS('/PROFILE/LOCATION[CITY="Couva"]' PASSING m.card);
       model: 'A well-formed document follows XML syntax: one root element, properly nested and matching (case-sensitive) tags, quoted attribute values, and escaped special characters. A valid document is well-formed and also conforms to a schema such as a DTD. DTD: <!DOCTYPE addressbook [ <!ELEMENT addressbook (person*)> <!ELEMENT person (name, greet?, address*, (fax | tel)*, email*)> <!ELEMENT name (#PCDATA)> <!ELEMENT greet (#PCDATA)> <!ELEMENT address (#PCDATA)> <!ELEMENT tel (#PCDATA)> <!ELEMENT fax (#PCDATA)> <!ELEMENT email (#PCDATA)> ]>. Well-formed but invalid: <addressbook><person><greet>Dr</greet><name>John</name></person></addressbook>, where greet appears before name, violating the sequence.',
       points: ['Well-formed defined', 'Valid defined', 'name exactly once', 'greet? used', 'address* used', '(fax | tel)* used', 'email* and #PCDATA declarations', 'Correct invalid example with reason'] },
     { id: 'r9-w2', realm: 'r9', topic: 'xquery', marks: 6,
-      q: 'Using a bibliography of books with id, title and year, write XPath expressions to select (a) all titles at any depth, (b) the lastname of the author of paper p2, and an XQuery FLWOR expression returning the titles of books from 1999 onwards ordered by year. Trace your query on b1 (1995), b2 (1999), b3 (1980).',
+      q: 'Using the lecture’s Bib document (root Bib, containing book and paper elements with an id attribute; each paper has author elements with firstname and lastname) and a bibliography.xml file of books b1 (1995), b2 (1999, title “Data on the Web”) and b3 (1980), write XPath expressions to select (a) all titles at any depth, (b) the lastname of the author of paper p2, and an XQuery FLWOR expression returning the titles of books from 1999 onwards ordered by year. Trace your query on b1 (1995), b2 (1999), b3 (1980).',
       model: '(a) //title. (b) /Bib/paper[@id = "p2"]/author/lastname. FLWOR: for $b in doc("bibliography.xml")/bibliography/book let $y := xs:integer($b/year) where $y >= 1999 order by $y return <result>{data($b/title)}</result>. Trace: $b = b1, 1995 ≥ 1999 false, no output; $b = b2, 1999 ≥ 1999 true, emits <result>Data on the Web</result>; $b = b3, 1980 false. Result: one element.',
       points: ['// descendant path', 'Predicate with @id', 'for clause', 'let/where with numeric conversion', 'order by + return constructor', 'Correct trace and result'] },
   ],

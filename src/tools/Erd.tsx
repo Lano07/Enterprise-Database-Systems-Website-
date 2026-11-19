@@ -1,5 +1,6 @@
 // ERD Forge: turn paired business-rule sentences into UML multiplicities, then resolve M:N.
 import { useState } from 'react'
+import { ErdLab } from './Labs'
 import { toolLevel, recordAnswer, useSave, emit } from '../game/store'
 import { MULTS, RelSvg, type Mult } from './widgets2'
 
@@ -67,13 +68,15 @@ export function ErdForge({ stage }: { stage?: string }) {
   const s = useSave()
   const cleared = s.tools['erd'] || 0
   const [i, setI] = useState(Math.min(Number(stage) || cleared, STAGES.length - 1))
+  const [custom, setCustom] = useState(stage === 'custom')
   return (
     <div>
       <p className="lede">Read each pair of business rules, place the multiplicity beside each entity, and resolve every many-to-many relationship into a bridge entity. Remember: the number beside an entity counts <b>that</b> entity for <b>one</b> instance at the other end.</p>
       <div className="stage-tabs">
-        {STAGES.map((st, k) => <button key={k} className={(k === i ? 'on ' : '') + (k < cleared ? 'done' : '')} disabled={k > cleared && !s.settings.freeRoam} onClick={() => setI(k)}>{k + 1}. {st.title}</button>)}
+        {STAGES.map((st, k) => <button key={k} className={(!custom && k === i ? 'on ' : '') + (k < cleared ? 'done' : '')} disabled={k > cleared && !s.settings.freeRoam} onClick={() => { setCustom(false); setI(k) }}>{k + 1}. {st.title}</button>)}
+        <button className={custom ? 'on' : ''} onClick={() => setCustom(true)}>🧪 Your own relationship</button>
       </div>
-      <StageView key={i} st={STAGES[i]} idx={i} onClear={() => { toolLevel('erd', i + 1, 50); if (i + 1 < STAGES.length) setTimeout(() => setI(i + 1), 900) }} />
+      {custom ? <ErdLab /> : <StageView key={i} st={STAGES[i]} idx={i} onClear={() => { toolLevel('erd', i + 1, 50); if (i + 1 < STAGES.length) setTimeout(() => setI(i + 1), 900) }} />}
     </div>
   )
 }
