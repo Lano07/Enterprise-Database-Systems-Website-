@@ -21,6 +21,7 @@ import { Campaigns } from './pages/Campaigns'
 import { ExpeditionHome, WorldPage } from './pages/Expedition'
 import { PlayPage } from './expedition/Player'
 import { Icon } from './ui/pixel'
+import { useLevelsReady } from './expedition'
 
 const NAV: [string, string, string[]][] = [
   ['#/expedition', 'Expedition', ['expedition', 'play']],
@@ -34,9 +35,14 @@ const NAV: [string, string, string[]][] = [
   ['#/settings', '⚙', ['settings']],
 ]
 
+function Loading() {
+  return <div className="page"><div className="empty" style={{ fontFamily: 'var(--f-px)', fontSize: '.7rem' }}>Unrolling the map…</div></div>
+}
+
 export default function App() {
   const { parts, query } = useRoute()
   const s = useSave()
+  const levelsLoaded = useLevelsReady()
   const [p0 = '', p1, p2] = parts
 
   useEffect(() => {
@@ -66,8 +72,8 @@ export default function App() {
     case 'written': page = <WrittenPage key={(p1 || '') + query.toString()} id={p1} realm={query.get('realm') || undefined} />; break
     case 'tools': page = p1 ? <ToolPage key={p1 + '/' + (p2 || '')} id={p1} stage={p2} /> : <ToolsIndex />; break
     case 'campaigns': page = <Campaigns />; break
-    case 'expedition': page = p1 ? <WorldPage key={p1} realm={p1} /> : <ExpeditionHome />; break
-    case 'play': page = <PlayPage key={p1} id={p1} />; break
+    case 'expedition': page = !levelsLoaded ? <Loading /> : p1 ? <WorldPage key={p1} realm={p1} /> : <ExpeditionHome />; break
+    case 'play': page = !levelsLoaded ? <Loading /> : <PlayPage key={p1} id={p1} />; break
     default: page = <div className="page"><h1 className="title">Lost in the data lake</h1><p>That page does not exist. <a href="#/">Back to the map</a>.</p></div>
   }
 

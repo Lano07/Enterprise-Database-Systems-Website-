@@ -1,7 +1,7 @@
 // Structural + executable validation of every Expedition level.
 // Runs in the browser (window.__dbq.checkExpeditions) and in Node (npm run check:exp).
 import type { Beat, Level, TableData, Visual } from './types'
-import { LEVELS } from './index'
+import { levelsReady } from './index'
 import { WORLDS } from './worlds'
 import { lessonById, CONTENT } from '../content'
 import { createDb, run } from '../engine/sql'
@@ -38,11 +38,13 @@ const empty = (s: unknown) => typeof s !== 'string' || !s.trim()
 
 export async function validateExpeditions(opts: { dom?: boolean } = {}): Promise<ExpReport> {
   const P: string[] = [], W: string[] = []
-  const rep: ExpReport = { levels: LEVELS.length, sublevels: 0, beats: 0, challenges: 0, journals: 0, relics: 0, problems: P, warnings: W }
+  const rep: ExpReport = { levels: 0, sublevels: 0, beats: 0, challenges: 0, journals: 0, relics: 0, problems: P, warnings: W }
   const subIds = new Set<string>(), levelIds = new Set<string>(), relicTitles = new Set<string>()
   const lessonsCovered = new Set<string>()
   let rels: Awaited<ReturnType<typeof loadRelations>> | null = null
 
+  const LEVELS = await levelsReady
+  rep.levels = LEVELS.length
   for (const lv of LEVELS as Level[]) {
     const L = `level ${lv.id}`
     if (levelIds.has(lv.id)) P.push(`${L}: duplicate level id`)

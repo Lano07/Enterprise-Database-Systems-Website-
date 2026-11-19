@@ -21,7 +21,7 @@ export function BptView({ root, m, hl = [], bad = [], onNode, picked = [] }: { r
   const height = 20 + (levels.length - 1) * gapY + H
   return (
     <div className="svg-wrap">
-      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', minWidth: Math.min(width, 640), display: 'block' }} role="img" aria-label="B+ tree">
+      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', maxWidth: Math.round(width * 1.6), minWidth: Math.min(width, 640), display: 'block', margin: '0 auto' }} role="img" aria-label="B+ tree">
         {levels.flat().filter((n) => !n.leaf).map((n) => n.kids.map((k, i) => {
           const p = pos.get(n.id)!, c = pos.get(k.id)!
           const px = p.x + pad + (i * (m * slot)) / Math.max(1, n.kids.length - 1)

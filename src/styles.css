@@ -514,3 +514,29 @@ svg text { font-family: var(--f-code); }
 /* off-screen scenes pause; thumbnails are still */
 .scene-paused *, .scene-paused *::before, .scene-paused *::after { animation-play-state: paused !important; }
 .scene-still * { animation: none !important; }
+
+/* keep hero copy readable over busy scenery */
+.hero-main::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(2, 6, 23, .88) 0%, rgba(2, 6, 23, .62) 42%, rgba(2, 6, 23, .08) 78%), linear-gradient(0deg, rgba(2, 6, 23, .55), transparent 55%); }
+.exp-world-copy { background: linear-gradient(transparent, rgba(2, 6, 23, .92) 45%); }
+
+/* field-journal content on parchment: tables, headings, callouts */
+.exp-journal .tbl-wrap { background: rgba(255, 255, 255, .55); border-color: #d6b46a; }
+.exp-journal .tbl th { background: rgba(161, 98, 7, .16); color: #3b2a12; }
+.exp-journal .tbl td { color: #3b2a12; border-bottom-color: rgba(161, 98, 7, .22); }
+.exp-journal .tbl tbody tr:hover td { background: rgba(161, 98, 7, .07); }
+.exp-journal .md h2, .exp-journal .md h3 { color: #7c2d12; text-shadow: none; }
+.exp-journal .md h2::before { color: #b45309; }
+.exp-journal .call { background: rgba(255, 255, 255, .5); color: #3b2a12; }
+.exp-journal .call p, .exp-journal .call li { color: #3b2a12; }
+.exp-journal a { color: #9a3412; }
+.exp-journal .md ol li::marker { color: #92400e; font-weight: 800; }
+
+/* small screens: long pixel buttons wrap instead of forcing the layout wider */
+.hero-copy { min-width: 0; flex: 1 1 auto; }
+@media (max-width: 560px) {
+  .btn { white-space: normal; text-align: center; line-height: 1.6; max-width: 100%; }
+  .btn.xl { font-size: .62rem; padding: 12px 14px 14px; }
+  .hero-copy { padding: 18px; }
+  .hero-copy h1 { font-size: 1.6rem; }
+  .exp-obj { font-size: .45rem; }
+}

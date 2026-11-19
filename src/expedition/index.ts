@@ -1,14 +1,24 @@
-// Registry: every file in src/content/expeditions exports one Level (auto-discovered).
+// Registry for the Expedition. The level content lives in its own chunk (./levels.ts) that starts
+// loading immediately; LEVELS is a live binding that fills in when it arrives, and useLevelsReady()
+// re-renders whoever needs it.
+import { useSyncExternalStore } from 'react'
 import type { Level, Sublevel } from './types'
 import { WORLDS } from './worlds'
 import type { Save } from '../game/store'
 
-const mods = import.meta.glob('../content/expeditions/*.ts', { eager: true }) as Record<string, { default: Level }>
-
-export const LEVELS: Level[] = Object.values(mods)
-  .map((m) => m.default)
-  .filter(Boolean)
-  .sort((a, b) => WORLDS.findIndex((w) => w.realm === a.realm) - WORLDS.findIndex((w) => w.realm === b.realm) || a.order - b.order)
+export let LEVELS: Level[] = []
+let ready = false
+const listeners = new Set<() => void>()
+export const levelsReady: Promise<Level[]> = import('./levels').then((m) => {
+  LEVELS = m.ALL_LEVELS
+  ready = true
+  listeners.forEach((f) => f())
+  return LEVELS
+})
+/** True once the level content has loaded; components calling this re-render when it does. */
+export function useLevelsReady() {
+  return useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f) }, () => ready, () => ready)
+}
 
 export const levelsOf = (realm: string) => LEVELS.filter((l) => l.realm === realm)
 

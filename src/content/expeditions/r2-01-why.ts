@@ -19,9 +19,9 @@ const level: Level = {
       id: 'r2-1-1', title: 'Acqua Alta', goal: 'Say when an organisation needs a database solution and state its design objective', scene: 'venice',
       beats: [
         { t: 'scene', scene: 'venice', caption: 'VENICE, ITALY · 5:50 AM · ACQUA ALTA' },
-        { t: 'narrate', text: 'Sirens wail across the lagoon: acqua alta, the high tide that floods the city’s lowest squares. Workers are already laying raised wooden walkways as your water taxi slides past the Rialto.' },
+        { t: 'narrate', text: 'Two days after Trinidad, the Fragment of Foundations rides in your pack as sirens wail across the lagoon: acqua alta, the high tide that floods the city’s lowest squares. Workers lay raised walkways as your water taxi slides past the Rialto.' },
         { t: 'say', who: 'grant', text: 'The Republic of Venice lasted eleven centuries, until Napoleon ended it in 1797, and it ran a trading empire on ink and ledgers. If the Order hid a fragment about rules anywhere, it was here.' },
-        { t: 'say', who: 'juno', text: 'Juno on comms. The fragment’s map points to Ca’ dei Registri, the House of Registers: an old merchant-guild palazzo on a side canal behind the Rialto. The guild still meets there.' },
+        { t: 'say', who: 'juno', text: 'Juno on comms. The map the fragment threw on the wall in Trinidad points to Ca’ dei Registri, the House of Registers: an old merchant-guild palazzo behind the Rialto. The guild still meets there.' },
         { t: 'say', who: 'rook', text: 'Still meets? After all these centuries?' },
         { t: 'say', who: 'juno', text: 'Still meets, still keeps everything on paper, and judging by the shouting on my microphone, still argues about it.' },
         { t: 'narrate', text: 'Inside, the guild hall is chaos. Four clerks sit at four desks, each with a copy of the same membership ledger. A merchant asks what she owes. Three clerks quote three different amounts.' },
@@ -124,7 +124,15 @@ The repeating columns are a **structural symptom**. The underlying issue is that
       id: 'r2-1-3', title: 'Three Ledgers, One Truth', goal: 'Build the three-relation solution and trace every design element back to business meaning', scene: 'venice',
       beats: [
         { t: 'scene', scene: 'venice', caption: 'CA’ DEI REGISTRI · THE CLERKS’ GALLERY' },
-        { t: 'say', who: 'grant', text: 'Untangle the row. One relation per subject, plus one relation for the fact that links them.' },
+        { t: 'say', who: 'grant', text: 'Untangle the row. One relation per subject, plus one relation for the fact that links them. First, find the subjects.' },
+        { t: 'sort', who: 'grant', prompt: 'The flat file mixes **three independent subjects**. Which subject does each fact belong to?', bins: ['Student details', 'Sport details and price', 'A student participates in a sport'], items: [
+          { text: 'ST0001 is a registered student', bin: 0 },
+          { text: 'ST0003 has a student record even before choosing any sport', bin: 0 },
+          { text: 'Tennis costs $100', bin: 1 },
+          { text: 'Badminton costs $150', bin: 1 },
+          { text: 'ST0002 plays Soccer', bin: 2 },
+          { text: 'ST0003 plays Cycling', bin: 2 },
+        ], explain: 'Facts about a student alone, facts about a sport alone (its price), and facts that link one student to one sport. Each subject becomes its own relation: Student, Sport and Participation.' },
         { t: 'journal', title: 'The database solution: three relations', md: `
 Split the flat file into three relations. **Participation** records each student–sport selection.
 
