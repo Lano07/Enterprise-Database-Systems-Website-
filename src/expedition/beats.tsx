@@ -8,7 +8,7 @@ import { highlight, CodeEditor } from '../ui/CodeEditor'
 import { createDb, run, sameResult, type RunResult } from '../engine/sql'
 import { ResultView } from '../ui/SqlBlock'
 import { BptView } from '../tools/BTree'
-import { BPlusTree, lectureTree, afterInsert8, type BNode } from '../engine/bptree'
+import { BPlusTree, presetTree, type BNode, type TreePreset } from '../engine/bptree'
 import { RelSvg } from '../tools/widgets2'
 import { HashTable, hashInsert, type HashState } from '../tools/Hashing'
 import { candidateKeys, isSuperkey, type FD } from '../engine/fd'
@@ -32,9 +32,8 @@ const shuffle = <T,>(a: T[], seed: number) => {
 const seedOf = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 11) >>> 0
 
 // ---------------------------------------------------------------- visuals
-export function buildTree(t: { m: number; preset?: 'lecture' | 'after8'; insert?: number[] }): BNode {
-  const base = t.preset === 'lecture' ? lectureTree() : t.preset === 'after8' ? afterInsert8() : undefined
-  const tree = new BPlusTree(t.m, base)
+export function buildTree(t: { m: number; preset?: TreePreset; insert?: number[] }): BNode {
+  const tree = new BPlusTree(t.m, presetTree(t.preset))
   ;(t.insert || []).forEach((k) => tree.insert(k))
   return tree.root
 }

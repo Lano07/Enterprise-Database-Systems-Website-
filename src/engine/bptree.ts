@@ -167,3 +167,13 @@ export function lectureTree(): BNode {
 }
 /** The tree after inserting 8, used as the start of the deletion sequence. */
 export function afterInsert8(): BNode { const t = new BPlusTree(4, lectureTree()); t.insert(8); return t.root }
+/** The lecture's partial search figure: root [60], internal [20 | 40] and [70 | 80 | 90]. The leaves under
+ *  [70 | 80 | 90] beyond [62 | 63 | 64] are omitted in the notes ("their keys are not supplied"), so they are empty here. */
+export function searchTree60(): BNode {
+  const L = (keys: number[]) => mk(true, keys)
+  return mk(false, [60], [mk(false, [20, 40], [L([5, 12]), L([25, 34, 35]), L([55])]), mk(false, [70, 80, 90], [L([62, 63, 64]), L([]), L([]), L([])])])
+}
+export type TreePreset = 'lecture' | 'after8' | 'search60'
+export function presetTree(p?: TreePreset): BNode | undefined {
+  return p === 'lecture' ? lectureTree() : p === 'after8' ? afterInsert8() : p === 'search60' ? searchTree60() : undefined
+}

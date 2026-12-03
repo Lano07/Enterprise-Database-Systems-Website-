@@ -9,7 +9,7 @@ import { DATASETS } from '../engine/datasets'
 import { evaluate, parseRa } from '../engine/ra'
 import { candidateKeys, closure, type FD } from '../engine/fd'
 import { jsonPath, matches } from '../tools/JsonLab'
-import { BPlusTree, lectureTree, afterInsert8 } from '../engine/bptree'
+import { BPlusTree, presetTree } from '../engine/bptree'
 import { parseSchedule, precedence } from '../tools/Concurrency'
 import { loadRelations } from '../tools/RelAlgebra'
 
@@ -29,7 +29,7 @@ function checkTable(t: TableData, where: string, P: string[]) {
 function checkVisual(v: Visual | undefined, where: string, P: string[]) {
   if (!v) return
   if (v.kind === 'table') checkTable(v.table, where + ' visual', P)
-  if (v.kind === 'bptree') { try { const t = new BPlusTree(v.m, v.preset === 'lecture' ? lectureTree() : v.preset === 'after8' ? afterInsert8() : undefined); (v.insert || []).forEach((k) => t.insert(k)) } catch (e) { P.push(`${where}: bptree visual fails: ${(e as Error).message}`) } }
+  if (v.kind === 'bptree') { try { const t = new BPlusTree(v.m, presetTree(v.preset)); (v.insert || []).forEach((k) => t.insert(k)) } catch (e) { P.push(`${where}: bptree visual fails: ${(e as Error).message}`) } }
   if (v.kind === 'graph') v.edges.forEach(([a, b]) => { if (!v.nodes.includes(a) || !v.nodes.includes(b)) P.push(`${where}: graph edge ${a}->${b} uses an unknown node`) })
   if (v.kind === 'schedule' && !parseSchedule(v.ops).length) P.push(`${where}: schedule visual parses to nothing`)
 }
@@ -145,7 +145,7 @@ export async function validateExpeditions(opts: { dom?: boolean } = {}): Promise
               break
             }
             case 'path': {
-              const t = new BPlusTree(b.tree.m, b.tree.preset === 'lecture' ? lectureTree() : b.tree.preset === 'after8' ? afterInsert8() : undefined)
+              const t = new BPlusTree(b.tree.m, presetTree(b.tree.preset))
               ;(b.tree.insert || []).forEach((k) => t.insert(k))
               if (t.root.leaf) W.push(`${B}: tree is a single leaf; the path is trivial`)
               break

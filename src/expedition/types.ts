@@ -13,7 +13,7 @@ export type Visual =
   | { kind: 'table'; table: TableData; hlRows?: number[]; hlCols?: number[] }
   | { kind: 'code'; lang: string; code: string }
   | { kind: 'md'; md: string }
-  | { kind: 'bptree'; m: number; preset?: 'lecture' | 'after8'; insert?: number[] }
+  | { kind: 'bptree'; m: number; preset?: 'lecture' | 'after8' | 'search60'; insert?: number[] }
   | { kind: 'graph'; nodes: string[]; edges: [string, string][]; directed?: boolean; hl?: string[] }
   | { kind: 'erd'; a: string; b: string; name: string; ma?: string; mb?: string; attrsA?: string[]; attrsB?: string[] }
   | { kind: 'hash'; n: number; method: 'chaining' | 'linear' | 'double'; keys: (string | number)[] }
@@ -54,7 +54,7 @@ export type Beat =
   /** Relational algebra, graded against the solution expression (relations: DreamHome + Employee/Department). */
   | (Ask & { t: 'ra'; solution: string; starter?: string; explain: string })
   /** Traverse a B+ tree: click each page on the search path for `key`, root to leaf. */
-  | (Ask & { t: 'path'; tree: { m: number; preset?: 'lecture' | 'after8'; insert?: number[] }; key: number; explain: string })
+  | (Ask & { t: 'path'; tree: { m: number; preset?: 'lecture' | 'after8' | 'search60'; insert?: number[] }; key: number; explain: string })
   /** Hashing: after inserting `keys`, click the slot where `key` will be stored (computed by the engine). */
   | (Ask & { t: 'slot'; n: number; method: 'chaining' | 'linear' | 'double'; keys: (string | number)[]; key: string | number; explain: string })
   /** Select attributes that form a candidate key of R under the FDs (e.g. "A,B->C"). Graded by the FD engine. */
